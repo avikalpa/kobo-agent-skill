@@ -4,6 +4,10 @@
 
 A portable [Agent Skill](https://agentskills.io/specification) for Claude Code, Codex and other compatible agents. It helps your agent understand your Kobo, explore what it can do, and build a **private maintenance skill** for your own device and preferences.
 
+```sh
+npx skills add avikalpa/kobo-agent-skill --skill kobo
+```
+
 No custom CLI, browser flasher or mandatory software stack. Just a Markdown skill you can review and use with the agent you already have.
 
 ## What you can do with a Kobo

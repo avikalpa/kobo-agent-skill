@@ -66,6 +66,9 @@ Away-from-home access and automatic start can be verified later on a phone hotsp
   as "SSH is ON" and says what the next tap does.
 - **KOReader's OTA update replaces files but does not restore missing ones.** Its `ota/package.index` lists
   every installed file; compare against it to find what is missing, and restore from the release archive.
+  Third-party plugins (Ink Away) are not in that index: compare each against its own release archive. On the
+  device that lost KOReader's icons, Ink Away had lost exactly its images too (icons, frames, covers: 153
+  `.png`/`.jpg`/`.svg` files) while every `.lua` file survived, which fits Nickel deleting image "books".
 
 ## 0. Kobo mental model: capabilities and real-world gotchas
 

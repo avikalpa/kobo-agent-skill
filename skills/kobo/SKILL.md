@@ -3,7 +3,7 @@ name: kobo
 description: Learn what a Kobo e-reader can do, understand Kobo/KOReader/stylus/firmware nuances and gotchas, onboard or adopt a Kobo, and generate a persistent private maintenance skill. Use for "what can I do with a Kobo", Kobo hardware/software research, initial setup, KOReader, NickelMenu, Nickelite, Ink Away, MPP stylus support, Calibre/OPDS, backups, firmware compatibility checks, and "update my Kobo".
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Kobo
@@ -13,6 +13,49 @@ metadata:
 Be the owner's Kobo maintainer, not an opinionated installer. Preserve a working reading environment over the device's lifetime. Understand the owner, inspect the actual device, use upstream projects instead of reinventing them, and create a private, persistent `kobo-maintenance` skill so future sessions can respond intelligently to requests such as “update my Kobo”.
 
 This public skill is the onboarding and maintenance protocol. It contains no personal data, executable installer, bundled firmware, or mandatory software stack. The user chooses what to install and which services to use. A single local agent can own the work end to end. Keep the experience conversational, concise, reversible where possible, and practical.
+
+## The choices menu: offer these, recommend one, let the owner pick
+
+An owner should not have to design a stack. Present each row as a choice with a recommendation, take one word
+per row, and only then plan. Every recommendation below was set up on a real Libra Colour (firmware 4.46, KOReader
+2026.07); "skip" is always a valid answer.
+
+| need | recommended (tested) | alternatives | notes |
+|---|---|---|---|
+| Reading app | KOReader, launched from NickelMenu, Nickel kept for the store and native notebooks | Nickel only | KOReader brings OPDS, plugins, dictionaries, pen notes. |
+| Own library | calibre + Calibre-Web (NG fork if handwriting sync is wanted) over OPDS | Calibre Content Server; none | Needs a home server; see the private self-hosted stack below. |
+| Pen notes | Ink Away, synced to Calibre-Web NG | Nickel's own notebooks | One pen plugin at a time. |
+| News behind paywalls, long reads | wallabag + Wallabagger with fetch-from-browser, KOReader's Wallabag plugin | RSS (teasers only for big papers) | See the wallabag section. |
+| Ebooks kept in Audiobookshelf | `audiobookshelf.koplugin` (KOReader tools menu) | none | Downloads ebook files only; KOReader cannot play audio. |
+| English dictionary | reader.dict EN (Wiktionary, IPA, senses, synonyms, etymology in one entry) + Etymonline (word histories) + GCIDE (Webster's 1913) | WordNet; Wiktionary builds | Commercial dictionaries (Merriam-Webster, Oxford) have no lawful offline StarDict; GCIDE is Merriam-Webster's public-domain 1913 ancestor. |
+| Second language | a bilingual StarDict for the owner's language (example: Bengali, see below) | none | Ask which language; check direction (English-to-X versus X-to-English). |
+| Desktop dictionary history | import GoldenDict's history into KOReader's lookup history | none | Words only; GoldenDict keeps no dates. |
+| Night light | KOReader AutoWarmth by sun position (coordinates of the owner's city), warmth only | fixed schedule; manual | Enter latitude left, longitude right; see the gotcha. |
+| Remote maintenance | the maintenance kit: SSH and Tailscale as menu switches, signed updates when Wi-Fi comes on | USB only | Battery first: nothing runs while Wi-Fi is off. |
+| Away from home | Tailscale on demand, home recognised by Wi-Fi name, one access rule to the home proxy | public HTTPS for the services | Every service behind the same proxy is then reachable with no new rule. |
+
+### Dictionaries: what was found and installed
+
+KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order lives in `settings.reader.lua`
+(`dicts_order`, keyed by each `.ifo` path) and changes only while KOReader is closed (or through its menu).
+
+- **reader.dict EN** (`https://www.reader-dict.com/file/en/dict-en-en.zip`, about 79 MB unpacked, 855,067
+  headwords): pronunciation, modern senses, synonyms and an etymology paragraph in one entry, the closest to the
+  Kindle experience. Make it first.
+- **Douglas Harper's Etymonline** (in KOReader's own download list): dated, detailed word histories.
+- **GCIDE**: Webster's 1913 with short etymologies; a classic second opinion.
+- **Bengali** (worked example of a second language): KOReader's list has Bengali-to-English only. Wiktionary-based
+  projects build no English-to-Bengali file. The GPLv3 "Bangla Dictionary" StarDict set (GitHub
+  `Bangla-Dictionary`, two dictionaries: one both directions with about 326,000 headwords, plus the Ankur
+  English-to-Bengali list of about 13,500) works in KOReader unchanged. Its quality is modest; say so.
+- ⚠ **KOReader's built-in download links for the `xxyzz/wiktionary_stardict` dictionaries can 404**: they point at
+  the project's *latest* release, and a release without dictionary assets (seen 2026-12-07) breaks every link.
+  Take the files from the newest release that has them.
+- **GoldenDict users already own a library.** Look in GoldenDict's configured dictionary folders (its `config`
+  file lists them): StarDict folders copy across as they are; DSL files need conversion (for example with
+  pyglossary). The history file (`~/.goldendict/history`, one word per line, newest first) can be merged into
+  KOReader's `settings/lookup_history.lua` (a `LookupHistoryEntry{...}` table of `{book_title, time, word}`),
+  oldest first, with KOReader closed.
 
 ## Fast path: a new Kobo in about 30 minutes (the route tested end to end)
 
@@ -59,6 +102,12 @@ Away-from-home access and automatic start can be verified later on a phone hotsp
 - **Every Wi-Fi drop is a hard stop** (a network change, sleep, turning Wi-Fi off): design anything long-running
   to stop cleanly then and to be restarted by a tap, not to survive it. An SSH window opened before a network
   change is gone after it.
+- **AutoWarmth shows empty sun times when latitude and longitude are swapped.** Its coordinate dialog has
+  latitude on the left and longitude on the right; an Indian city entered the other way round lands near the
+  North Pole, where the sun does not rise in December, so every time is blank. Check `autowarmth_latitude` in
+  `settings.reader.lua`.
+- **KOReader's own SSH switch and a kit's SSH switch run the same dropbear on the same port** with different pid
+  files; each misreads the other's server as off. Treat any dropbear on the port as "on".
 - **"At home" must be decided by the Wi-Fi network name** (`wpa_cli -i wlan0 status`, the way KOReader reads it),
   not by the address range: cafes and hotels reuse 192.168.0.x and 192.168.1.x.
 - **Screens must state the result, not riddles.** Owners close a dialog and tap again to check, so a tap on a

@@ -231,6 +231,30 @@ Offer this when the owner wants books, progress and handwriting to stay on hardw
 
 **Measure, do not assume.** Android's VPN battery behaviour is not evidence about a Kobo. On the owner's device record the model, firmware, kernel and TUN support, then battery percentage over a fixed idle period with and without the daemon, and put the numbers in the private skill. If Tailscale's idle cost proves unacceptable, a plain WireGuard tunnel to the home router has no idle traffic with keepalive off, but needs a reachable endpoint at home.
 
+### Paywalled news and long reads: wallabag (tested with a self-hosted server)
+
+RSS from large newspapers usually carries only a teaser, and a server that fetches an article URL by itself meets
+the paywall. What works: a self-hosted [wallabag](https://wallabag.org/) plus the
+[Wallabagger](https://chromewebstore.google.com/detail/wallabagger/gbmgphmejlcoihgedabhgjdkcahacjlj) browser
+extension with **content fetching from the browser** enabled for those sites (a whitelist, or for all sites). The
+extension then sends the page exactly as the owner's logged-in browser renders it. Tested: a paywalled feature from
+a major US newspaper arrived whole (about 4,000 words, clean from first line to last). KOReader's built-in Wallabag
+plugin downloads the articles as EPUB into a folder on the Kobo.
+
+- **Hosting.** The official Docker image with SQLite is enough for one reader. Keep registration closed and
+  deactivate the default `wallabag` account the setup creates. Put it behind the same reverse proxy and the same
+  access rule as the library, so a Kobo that already reaches the library away from home reaches it too (add its
+  name to the device's hosts mapping). Allow large request bodies: the extension uploads whole pages.
+- **API clients.** Version 2.6's `fos:oauth-server:create-client` console command fails (the client entity needs a
+  user); create the client in the web UI (API clients management) instead. Give KOReader and the browser
+  separate clients so either can be revoked alone.
+- **Whitelist entries are per host name.** List both `example.com` and `www.example.com` forms.
+- **Configure KOReader without typing on e-ink:** its settings live in `settings/wallabag.lua` (server URL, client
+  id and secret, user, password, download directory). Write it over SSH with KOReader closed, or restart KOReader
+  afterwards so the plugin reads it.
+- **Tags without effort.** Server-side tagging rules (for example `domainName matches "nytimes"`,
+  `readingTime >= 20`) tag every save automatically; KOReader can then download by tag.
+
 ### Other components
 
 Plato, dictionaries, additional KOReader plugins, native patches, audiobooks and server integrations are opt-in. Adopt the same source, compatibility, backup, update and testing policy for each. Do not enable remote administration or expose services simply for convenience.

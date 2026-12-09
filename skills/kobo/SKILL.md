@@ -30,7 +30,7 @@ If the user is still researching or just bought a Kobo, teach them what the hard
 1. **Firmware and launchers:** As of 2026-12-08, Kobo’s listed manual downloads are 4.x and Kobo describes 6.0+ as an optional beta; verify today’s channel and model, not just a version number. Official NickelMenu says 5.x is unsupported. KOReader publishes both `kobo` and `kobov5` builds; their presence alone does not prove that a launcher or a specific Kobo/firmware combination works. For newer branches, check each project’s release, tested hardware, known issues and recovery route. Experimental forks are not equivalent to the official NickelMenu release.
 2. **First setup can update firmware:** Kobo’s setup instructions say available updates are downloaded. Check the update prompt and channel; Kobo currently describes 6.0+ as optional beta, not an inevitable Wi-Fi upgrade. If firmware control matters, inspect first when possible; USB access before setup is not guaranteed.
 3. **Hidden-folder indexing trap:** Nickel scans the Kobo's storage for books and images. Without excluding hidden/dot folders (e.g., `.adds`), KOReader's internal icons and assets can flood the native Kobo library with hundreds of junk image files.
-4. **Calibre Content Server vs. Calibre-Web:** They are different software stacks. Do not assume `/kosync` progress sync works out of the box without verifying the exact server version and endpoint. Progress sync also does not automatically sync handwritten ink annotations.
+4. **Calibre Content Server vs. Calibre-Web:** They are different software stacks. Do not assume `/kosync` progress sync works out of the box without verifying the exact server version and endpoint. Progress sync also does not automatically sync handwritten ink annotations; stock Calibre-Web has no handwriting sync, but the Calibre-Web NG fork adds one for Ink Away (see the private self-hosted stack in section 6).
 5. **Stylus plugins contend for input hooks:** Plugins like Ink Away (which adds layers, notebooks and book annotations inside KOReader) have specific KOReader version requirements (e.g., palm rejection requirements) and can conflict with older pen patches. Check the current plugin guidance before using more than one: Ink Away documents a shared pen hook and recommends using pen plugins one at a time.
 6. **Line endings break shell scripts:** Editing `koreader.sh` or `nickel.sh` on Windows with CRLF line endings can silently break launching or exiting back to Nickel. Always preserve Unix (`LF`) line endings.
 7. **User-storage backups ≠ OS recovery:** Copying the USB partition protects books, SQLite databases, KOReader `.sdr` metadata, and Ink Away notebooks, but it does not back up the internal Linux root/firmware partition.
@@ -105,6 +105,8 @@ Discover actual paths and schema rather than hardcoding them. Common items to in
 - Ink Away's actual annotation, drawing, notebook, asset, export and configuration locations; consult the installed release and test data persistence. Do not assume all ink lives next to the book or in one global folder.
 - Other installed applications and the user's library, where not otherwise safely backed up.
 
+8. **Add-ons that touch the system partition are tied to a firmware.** Tailscale installers for Kobo write into the root filesystem or overlay it, and several are published for one exact device and firmware pair. A firmware update can replace what they installed. Choose and install the firmware first, then add-ons, and keep the add-on's own uninstall route.
+
 Keep originals and record what a rollback can and cannot recover. If space, backup access or integrity verification is inadequate, stop before modifications. Never place backup archives on the Kobo as the only copy. Do not publish data or logs containing secrets. If maintaining a private Git repository, store only suitable configuration and history there, not credentials or bulky private reading data.
 
 ## 6. Component-specific procedures
@@ -134,6 +136,32 @@ If the owner uses Calibre or another OPDS provider, configure its actual reachab
 Install only if requested and supported by the installed KOReader release and hardware. Follow the plugin's own release instructions and check its README/changelog/issues for required KOReader versions, migration, stylus support, data locations and conflicts. For example, current documentation notes palm rejection requires KOReader 2026.07+ and pen plugins can contend for the same input hook. Revalidate these details at runtime. Detect legacy plugins that may have replaced core input code; do not layer competing pen hooks or blindly delete user modifications. If repair is necessary, restore matching upstream code only through a verified, approved plan.
 
 For compatible Kobo installations, the plugin directory typically sits under `.adds/koreader/plugins/`; verify exact archive contents and avoid double nesting. Preserve plugin data and document annotations during upgrade or uninstall. Treat the owner's annotation workflow as the acceptance criterion: test pen strokes, margins, erasing, page turns, touch, reopen persistence, EPUB reflow/zoom if relevant, and export on a noncritical copy. Test on the actual device with the actual pen; no assurance of compatibility from pen protocol alone. Do not install multiple annotation plugins just because they exist.
+
+### Private self-hosted stack: calibre, Calibre-Web NG and a tailnet (recommended for self-hosters and privacy-first owners)
+
+Offer this when the owner wants books, progress and handwriting to stay on hardware they control, with no vendor sync service. It has three parts, each optional and independently replaceable:
+
+1. **calibre** holds the library. Calibre-Web serves it to browsers, to KOReader over OPDS and, if enabled, to stock Nickel through its Kobo sync endpoint.
+2. **[Calibre-Web NG](https://github.com/avikalpa/calibre-web-ng)** is a fork of Calibre-Web that adds handwriting sync for Ink Away: notebooks, drawings, per-book notes and, if the owner turns it on, ink on book pages. Each reader gets its own revocable token, and a patch for exactly Ink Away 4.7.0 adds the provider. Its README states what has and has not been tested; repeat that honesty to the owner. Read it before relying on it, and check that the installed Ink Away release still matches the patch.
+3. **A tailnet** lets the Kobo reach a server that is not on the public internet when the owner is away from home.
+
+Handwriting sync facts that save debugging: books are matched by file checksum, so every reader needs the same file; book ink is held back while that book is open on the syncing reader, so sync after closing it; ink on book pages is off by default in Ink Away and must be enabled on each reader; KOReader highlights and reading position sync separately.
+
+**Reaching the server away from home.** First decide whether the owner needs it: if the library has a normal public HTTPS address, nothing here is needed. If it resolves only inside the home network, the Kobo needs a route and a name. The Ink Away provider insists on HTTPS and verifies the certificate against KOReader's bundled CA list, so a private certificate authority will not work: use a publicly trusted certificate for the name the Kobo uses. If a tailnet subnet router already advertises the home network, the Kobo must accept routes and map the server's name to its home address, for example with an `/etc/hosts` entry, because it will not see the owner's DNS.
+
+**Choosing a Tailscale-on-Kobo project.** Compare current releases; as of 2026-12-09 these were documented by their own READMEs and not tested by this skill:
+
+| Project | Notes from its documentation |
+|---|---|
+| [videah/kobo-tailscale](https://github.com/videah/kobo-tailscale) | Libra 2, Libra Colour, Clara BW. Small shell scripts, pinned to Tailscale 1.68.2, last code change 2024. Brings Tailscale up when Wi-Fi appears and down when it goes. Installs prebuilt iptables binaries and stores node state on the vfat user partition. Review before use; see the cautions below. |
+| [clisboa/k-tailscale](https://github.com/clisboa/k-tailscale) | Libra Colour 4.46.23852 and Clara HD 4.38.23852 only. Native toolbar widget, QR sign-in, signature-verified updates. Refuses other firmware. |
+| [Marzogh/KoBOLD](https://github.com/Marzogh/KoBOLD) | Libra Colour, firmware 4.46.23836 and 4.46.23852. Browser installer aimed at private Calibre-Web sync. States that survival across firmware updates is not established. |
+| [mlongval/KOTailScale](https://github.com/mlongval/KOTailScale) | MIT. Tested on Elipsa v1. NickelMenu on/off toggle and a KOReader toggle, uses the kernel TUN device, no iptables, state on the root filesystem, peer names written to `/etc/hosts`. Clearest design to learn from. |
+| [visualphoenix/kobo-clara-colour-tailscale](https://github.com/visualphoenix/kobo-clara-colour-tailscale) | Clara Colour only. Heavier: hardened SSH, firewall and telemetry blocking. |
+
+Cautions that apply to any of them, found by reading their code: run the daemon with DNS management off (a Kobo has no DNS manager and Tailscale will rewrite `resolv.conf`); node state must live on the root filesystem, because the vfat user partition cannot hold mode 0600 and the private node key would be readable over USB; disable node-key expiry in the Tailscale admin console or the connection will silently stop after 180 days; verify the Tailscale download against its published checksum or signature; and confirm that an uninstaller removes every file the installer added (videah's does not: it removes a udev rule file under a different name from the one it installed).
+
+**Battery.** Do not assume. Android's VPN battery behaviour is not evidence about a Kobo, whose kernel provides a real network interface. The cost is unmeasured here. A sound default is to keep the daemon stopped and start it only on request or when the Kobo is on a network that cannot reach the server directly, then stop it when Wi-Fi drops. Measure the owner's own device (battery percentage over a fixed idle period, with and without) before and after, and record the numbers in the private skill.
 
 ### Other components
 
@@ -184,6 +212,8 @@ Start here and follow current project documentation, releases and relevant issue
 | [KOReader user guide](https://koreader.rocks/user_guide/) / [source](https://github.com/koreader/koreader) | Settings, metadata, backups, OPDS, profiles, diagnostics |
 | [Ink Away documentation](https://github.com/EmirErtorer/ink-away.koplugin) / [releases](https://github.com/EmirErtorer/ink-away.koplugin/releases) | Plugin requirements, migration, pen conflicts, data and exports |
 | [Calibre Content Server](https://manual.calibre-ebook.com/server.html) / [Calibre-Web](https://github.com/janeczku/calibre-web) | Distinct servers with OPDS; verify sync capabilities separately |
+| [Calibre-Web NG](https://github.com/avikalpa/calibre-web-ng) | Self-hosted library server with Ink Away handwriting sync; read its README for tested status |
+| [Tailscale static builds](https://pkgs.tailscale.com/stable/#static) / [Tailscale on Kobo projects](https://github.com/search?q=kobo+tailscale&type=repositories) | Official ARM binaries and the community installers compared in section 6 |
 | [MobileRead sideloaded mode discussion](https://www.mobileread.com/forums/showthread.php?t=344604) | Community accountless setup precedent; not a universal recipe |
 | [KFMon](https://github.com/NiLuJe/kfmon) / [one-click packages](https://www.mobileread.com/forums/showthread.php?t=314220) | Alternative launcher, existing installations and repair after firmware |
 | [KoboPatch Web UI](https://github.com/nicoverbruggen/kobopatch-webui) | Browser-based customization and its compatibility/safety design |

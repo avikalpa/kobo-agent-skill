@@ -18,6 +18,7 @@ A Kobo is more than a storefront for books. Depending on the model, firmware and
 - **Bring your own library.** Use KOReader with the OPDS catalog of a [calibre Content Server](https://manual.calibre-ebook.com/server.html), [Calibre-Web](https://github.com/janeczku/calibre-web), or another compatible server to browse and download books over your network.
 - **Try a pen you already own.** Kobo's stylus works with Libra Colour, Sage, Elipsa and Elipsa 2E. Some third-party MPP pens are reported to work too. Check the exact pen and reader before buying; buttons and writing behavior can differ.
 - **Make handwritten notes in KOReader.** Optional plugins such as [Ink Away](https://github.com/EmirErtorer/ink-away.koplugin) add notebooks and book annotation on supported setups.
+- **Keep it all private.** A recommended stack for self-hosters: your calibre library, [Calibre-Web NG](https://github.com/avikalpa/calibre-web-ng) for books and Ink Away handwriting sync, and a Tailscale tailnet to reach them away from home. No vendor cloud, and the skill compares the Tailscale-on-Kobo projects and their battery and firmware caveats.
 
 The catch? Every reader has a different mix of firmware, apps, books, settings and habits. This skill starts by finding out what you have and what you want; it checks current compatibility before suggesting changes.
 

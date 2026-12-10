@@ -3,7 +3,7 @@ name: kobo
 description: Learn what a Kobo e-reader can do, understand Kobo/KOReader/stylus/firmware nuances and gotchas, onboard or adopt a Kobo, and generate a persistent private maintenance skill. Use for "what can I do with a Kobo", Kobo hardware/software research, initial setup, KOReader, NickelMenu, Nickelite, Ink Away, MPP stylus support, Calibre/OPDS, backups, firmware compatibility checks, and "update my Kobo".
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # Kobo
@@ -48,6 +48,12 @@ KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order liv
   projects build no English-to-Bengali file. The GPLv3 "Bangla Dictionary" StarDict set (GitHub
   `Bangla-Dictionary`, two dictionaries: one both directions with about 326,000 headwords, plus the Ankur
   English-to-Bengali list of about 13,500) works in KOReader unchanged. Its quality is modest; say so.
+- **Bengali and Hindi readers, an English dictionary written for them:**
+  [indic-english-dictionary](https://github.com/avikalpa/indic-english-dictionary) (CC BY 4.0 data) gives each
+  English sense its own Bengali and Hindi equivalents, pronunciation respelled in both scripts, and the word's
+  history. It is early: entries are machine-drafted and not yet reviewed, so offer it beside reader.dict, not
+  instead of it. `tools/build_stardict.py` builds the StarDict folder and `tools/install.sh BUILD --koreader HOST`
+  copies it over SSH, staged and checked by SHA-256 before it replaces the old copy.
 - ⚠ **KOReader's built-in download links for the `xxyzz/wiktionary_stardict` dictionaries can 404**: they point at
   the project's *latest* release, and a release without dictionary assets (seen 2026-12-07) breaks every link.
   Take the files from the newest release that has them.

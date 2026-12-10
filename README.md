@@ -1,14 +1,25 @@
 # Kobo Agent Skill
 
-**Own your Kobo hardware. Let your AI agent help with the tinkering.**
+**Own your Kobo hardware, and let your AI agent do the tinkering, with every trap already mapped.**
 
-A portable [Agent Skill](https://agentskills.io/specification) for Claude Code, Codex and other compatible agents. It helps your agent understand your Kobo, explore what it can do, and build a **private maintenance skill** for your own device and preferences.
+Setting a Kobo up the way you actually want (KOReader, NickelMenu, your own library, a pen you
+already own, decent dictionaries, SSH and Tailscale that leave the battery alone) is a night of
+forum archaeology. The first device behind this skill produced, in one night: 312 interface icons
+filed in the library as unread "books", a NickelMenu that refused its whole configuration because a
+label contained a colon, scripts emptied when the FAT partition went read-only mid-copy, and a Tailscale
+node that could not sign in because `/var/lib` is a 16 KB memory disk.
+
+This portable [Agent Skill](https://agentskills.io/specification) gives Claude Code, Codex or any
+compatible agent those lessons up front, **without forcing my stack on you.** It finds out what you
+have and what you want, offers each choice with a tested recommendation (and "skip" is always an
+answer), checks your exact model and firmware before touching anything, and writes a **private
+maintenance skill** for your own device.
 
 ```sh
 npx skills add avikalpa/kobo-agent-skill --skill kobo
 ```
 
-No custom CLI, browser flasher or mandatory software stack. Just a Markdown skill you can review and use with the agent you already have.
+No custom CLI, browser flasher or mandatory software stack: a Markdown skill you can read first and use with the agent you already have.
 
 ## What you can do with a Kobo
 
@@ -18,7 +29,10 @@ A Kobo is more than a storefront for books. Depending on the model, firmware and
 - **Bring your own library.** Use KOReader with the OPDS catalog of a [calibre Content Server](https://manual.calibre-ebook.com/server.html), [Calibre-Web](https://github.com/janeczku/calibre-web), or another compatible server to browse and download books over your network.
 - **Try a pen you already own.** Kobo's stylus works with Libra Colour, Sage, Elipsa and Elipsa 2E. Some third-party MPP pens are reported to work too. Check the exact pen and reader before buying; buttons and writing behavior can differ.
 - **Make handwritten notes in KOReader.** Optional plugins such as [Ink Away](https://github.com/EmirErtorer/ink-away.koplugin) add notebooks and book annotation on supported setups.
-- **Keep it all private.** A recommended stack for self-hosters: your calibre library, [Calibre-Web NG](https://github.com/avikalpa/calibre-web-ng) for books and Ink Away handwriting sync, and a Tailscale tailnet to reach them away from home. No vendor cloud, and the skill compares the Tailscale-on-Kobo projects and their battery and firmware caveats.
+- **Keep it all private.** The recommended stack for self-hosters, each piece optional and tested on a Libra Colour:
+  - [Calibre-Web NG](https://github.com/avikalpa/calibre-web-ng): your calibre library and Ink Away handwriting sync on one server you run.
+  - [kobo-private-stack](https://github.com/avikalpa/kobo-private-stack): SSH and Tailscale as menu switches, Tailscale off at home, signed updates when the Wi-Fi comes on, nothing running while it is off.
+  - [indic-english-dictionary](https://github.com/avikalpa/indic-english-dictionary): an offline English dictionary for Bengali and Hindi readers (early: entries are being drafted, and review has not started).
 
 The catch? Every reader has a different mix of firmware, apps, books, settings and habits. This skill starts by finding out what you have and what you want; it checks current compatibility before suggesting changes.
 

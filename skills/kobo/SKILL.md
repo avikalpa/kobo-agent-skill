@@ -43,11 +43,6 @@ KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order liv
   headwords): pronunciation, modern senses, synonyms and an etymology paragraph in one entry, the closest to the
   Kindle experience. Make it first.
 - **Douglas Harper's Etymonline** (in KOReader's own download list): dated, detailed word histories.
-- **Bengali or Hindi readers of English**: the [Indic-English Dictionary](https://github.com/avikalpa/indic-english-dictionary)
-  explains each English word in all three languages. It is still being drafted (machine-written, review pending; say
-  so). Two ways to keep it current on KOReader: the kobo-private-stack channel carries it as `indic-english` and
-  fetches it on the home Wi-Fi, or unpack the archive from the repository's `downloads` branch into `data/dict/`.
-  Delivery through the channel is tested in a sandbox, not yet on a device.
 - **GCIDE**: Webster's 1913 with short etymologies; a classic second opinion.
 - **Bengali** (worked example of a second language): KOReader's list has Bengali-to-English only. Wiktionary-based
   projects build no English-to-Bengali file. The GPLv3 "Bangla Dictionary" StarDict set (GitHub
@@ -59,6 +54,9 @@ KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order liv
   history. It is early: entries are machine-drafted and not yet reviewed, so offer it beside reader.dict, not
   instead of it. `tools/build_stardict.py` builds the StarDict folder and `tools/install.sh BUILD --koreader HOST`
   copies it over SSH, staged and checked by SHA-256 before it replaces the old copy.
+  It gains entries daily, so prefer a route that keeps it current: the kobo-private-stack channel carries it as
+  `indic-english` and fetches it on the home Wi-Fi (tested in a sandbox, not yet seen on a device). Ready-built
+  archives are on the repository's `downloads` branch; unpack one into `data/dict/`.
 - ⚠ **KOReader's built-in download links for the `xxyzz/wiktionary_stardict` dictionaries can 404**: they point at
   the project's *latest* release, and a release without dictionary assets (seen 2026-12-07) breaks every link.
   Take the files from the newest release that has them.

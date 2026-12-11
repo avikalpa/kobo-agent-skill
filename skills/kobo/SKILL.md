@@ -55,7 +55,7 @@ KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order liv
   instead of it. `tools/build_stardict.py` builds the StarDict folder and `tools/install.sh BUILD --koreader HOST`
   copies it over SSH, staged and checked by SHA-256 before it replaces the old copy.
   It gains entries daily, so prefer a route that keeps it current: the kobo-private-stack channel carries it as
-  `indic-english` and fetches it on the home Wi-Fi (tested in a sandbox, not yet seen on a device). Ready-built
+  `indic-english` and fetches it on the home Wi-Fi (seen working on a Libra Colour). Ready-built
   archives are on the repository's `downloads` branch; unpack one into `data/dict/`.
 - ⚠ **KOReader's built-in download links for the `xxyzz/wiktionary_stardict` dictionaries can 404**: they point at
   the project's *latest* release, and a release without dictionary assets (seen 2026-12-07) breaks every link.

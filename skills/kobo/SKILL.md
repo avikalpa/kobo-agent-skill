@@ -43,6 +43,11 @@ KOReader reads StarDict folders under `.adds/koreader/data/dict/`; its order liv
   headwords): pronunciation, modern senses, synonyms and an etymology paragraph in one entry, the closest to the
   Kindle experience. Make it first.
 - **Douglas Harper's Etymonline** (in KOReader's own download list): dated, detailed word histories.
+- **Bengali or Hindi readers of English**: the [Indic-English Dictionary](https://github.com/avikalpa/indic-english-dictionary)
+  explains each English word in all three languages. It is still being drafted (machine-written, review pending; say
+  so). Two ways to keep it current on KOReader: the kobo-private-stack channel carries it as `indic-english` and
+  fetches it on the home Wi-Fi, or unpack the archive from the repository's `downloads` branch into `data/dict/`.
+  Delivery through the channel is tested in a sandbox, not yet on a device.
 - **GCIDE**: Webster's 1913 with short etymologies; a classic second opinion.
 - **Bengali** (worked example of a second language): KOReader's list has Bengali-to-English only. Wiktionary-based
   projects build no English-to-Bengali file. The GPLv3 "Bangla Dictionary" StarDict set (GitHub

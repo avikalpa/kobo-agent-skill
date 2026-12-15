@@ -265,6 +265,20 @@ Offer this when the owner wants books, progress and handwriting to stay on hardw
 
 **Connecting a reader.** Typing a long token on e-ink is painful. On the server, `scripts/ink-sync-token.py create --address https://<library> --output calibre-connect.txt` writes a file holding the address and a fresh token without printing it; copy it into the reader's KOReader `inkaway-sync/` folder and use Ink Away, Cloud sync, Connect Calibre-Web NG, which reads it and deletes it. Give each reader its own label so it can be revoked alone.
 
+**Ink Away says “No connection” with Wi-Fi on (IA-S101).** If the detail says “host or service not
+provided, or not known,” test the configured library hostname from the Kobo itself. On one Libra Colour,
+the running KOReader app failed repeatedly even though a fresh instance of the same Ink Away client on
+the Kobo could resolve the name, verify HTTPS, authenticate, and list remote files. A successful shell
+lookup alone does not rule out a lookup problem in the running app.
+
+For an owner-managed private hostname, verify its current address and that the Kobo can reach it over
+the intended LAN or tailnet route. Back up `/etc/hosts`; if local name resolution is the problem, add
+only the exact hostname-to-address entry without disturbing existing entries. Keep the configured HTTPS
+hostname and certificate checks; do not pair again, replace the URL with the IP, or disable verification.
+Retry from the app and verify the result in the Ink Away sync log. This workaround restored uploads
+without changing the server or Ink Away code. The underlying resolver behavior was not established.
+The entry may need review if the server address changes or firmware replaces `/etc/hosts`.
+
 **Sync settings and battery.** Recommend: sync after closing a changed book on, sync when opening **off** (Ink Away's own default; opening can otherwise wait up to six seconds for the network), sync on sleep off, no interval, and "Allow turning on Wi-Fi" off. With those, a Kobo whose Wi-Fi is normally off spends nothing on sync, and syncing happens only when the owner has already turned Wi-Fi on. Battery cost of Wi-Fi on a given device is unmeasured until you measure it.
 
 **Keeping the device current without USB: [kobo-private-stack](https://github.com/avikalpa/kobo-private-stack).** A udev rule runs a small hook when the Wi-Fi interface appears; it checks a curated channel manifest (at most daily), and installs listed components after verifying https, size, SHA-256, archive layout and battery. Nothing runs while Wi-Fi is off. It never installs firmware. Device-tested on a Libra Colour (firmware 4.46.23852): the trigger, an https download with the Kobo's own `wget` (it has no `curl`), the signature check on the device's OpenSSL (a good manifest accepted, a tampered one refused), checksum, unpack and install all worked. Not yet tested: a firmware update's effect on the udev rule, other models, battery cost. It also installs the hidden-folder exclusion above and a read-only preflight report. A Kobo's BusyBox `wget` (1.31 on a Libra Colour, firmware 4.46) does not verify server certificates and the device has no certificate store, so https there only hides the traffic. The kit therefore trusts a signature, not the connection: the owner makes an ECDSA P-256 key pair on their computer (the Kobo's OpenSSL 1.0.1 can verify it, not Ed25519), signs the manifest, and the device carries only the public key, refusing any manifest whose signature fails or whose serial is lower than one already accepted. Keep the private key off the device and out of any repository. Check these facts on the device with a read-only report rather than assuming them.

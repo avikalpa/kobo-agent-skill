@@ -3,7 +3,7 @@ name: kobo
 description: Learn what a Kobo e-reader can do, understand Kobo/KOReader/stylus/firmware nuances and gotchas, onboard or adopt a Kobo, and generate a persistent private maintenance skill. Use for "what can I do with a Kobo", Kobo hardware/software research, initial setup, KOReader, NickelMenu, Nickelite, Ink Away, MPP stylus support, Calibre/OPDS, backups, firmware compatibility checks, and "update my Kobo".
 license: MIT
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # Kobo
@@ -24,6 +24,7 @@ per row, and only then plan. Every recommendation below was set up on a real Lib
 |---|---|---|---|
 | Reading app | KOReader, launched from NickelMenu, Nickel kept for the store and native notebooks | Nickel only | KOReader brings OPDS, plugins, dictionaries, pen notes. |
 | Own library | calibre + Calibre-Web (NG fork if handwriting sync is wanted) over OPDS | Calibre Content Server; none | Needs a home server; see the private self-hosted stack below. |
+| Shared reading folders | Ask whether folders should follow the reader and other devices, then choose a suitable setup | manual copy; none | Optional; agree on changes, deletion recovery and annotation handling first. |
 | Pen notes | Ink Away, synced to Calibre-Web NG | Nickel's own notebooks | One pen plugin at a time. |
 | News behind paywalls, long reads | wallabag + Wallabagger with fetch-from-browser, KOReader's Wallabag plugin | RSS (teasers only for big papers) | See the wallabag section. |
 | Ebooks kept in Audiobookshelf | `audiobookshelf.koplugin` (KOReader tools menu) | none | Downloads ebook files only; KOReader cannot play audio. |
@@ -246,6 +247,10 @@ Select the exact release artifact matching the hardware and actual firmware (do 
 Respect GUI settings as the owner's latest preferences, not errors to overwrite. Discover global settings and per-document metadata. If migrating settings from Linux/Android, transfer only compatible preferences and retain platform-specific button, screen, paths, network and input settings. Use native profiles and gestures if useful. Avoid copying credentials and private data into a public skill. Do not build a general config-management system unless requested.
 
 If the owner uses Calibre or another OPDS provider, configure its actual reachable endpoint using existing services. Verify authentication with the owner's consent, offline document reading, and any desired progress sync. Calibre Content Server and Calibre-Web are distinct products; check deployed version and support before assuming `/kosync` exists. Progress sync does not imply annotation or handwriting sync. Do not create duplicate infrastructure or set up cloud accounts by default.
+
+**Folders across devices.** During discovery, gently ask once whether the owner keeps reading or study folders on a computer, phone or another reader and wants them to stay organized together. If so, identify each folder and device, which changes should travel in each direction, whether deletions should propagate, how to recover them, and what should happen when a device is offline. Several folders can have different rules. Keep the existing reading and annotation services in view: sharing files, reading position, highlights and handwriting are separate capabilities.
+
+Inspect the actual devices and compare existing sync options before proposing a tailored solution. The experimental [reading-folder sync](https://github.com/avikalpa/kobo-private-stack/tree/main/sync) is one implementation to evaluate, not a universal installer. Back up and compare the existing trees before the first sync; preserve each reader's `.sdr` data, hold ambiguous changes, and distinguish a missing folder from an existing empty one. Verify additions, moves, deletion recovery and reconnection with test files on the selected devices. Explain any open-book limitations and record the agreed settings in the private maintenance skill.
 
 ### Ink Away (optional)
 
